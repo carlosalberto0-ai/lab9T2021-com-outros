@@ -1,4 +1,4 @@
-#define E 3
+#define E 5
 
 #if E == 3
 #include "stdio.h"
@@ -137,14 +137,109 @@ void destruir(tabelahash* t) {
 
 #endif
 
-#if E == 7
+#if E == 5 // ABB
 #include "stdio.h"
 #include "stdlib.h"
 
+typedef struct arvore {
+	int chave;
+	struct noaravore* esq, * dir;
+}noarvore;
+
+noarvore* criarno(int chave);
+int inserir(noarvore** a, int chave);
+noarvore* buscar(noarvore* a, int chave, int *insp);
+void emordem(noarvore* raiz);
+void emordemrev(noarvore* raiz);
+void liberar(noarvore* raiz);
 
 int main() {
+	noarvore* minhaarvore = NULL;
+	inserir(&minhaarvore, 40);
+	inserir(&minhaarvore, 20);
+	inserir(&minhaarvore, 60);
+	int insp; // insp é a quantidade de niveis 
+	buscar(minhaarvore, 20, &insp);
+
+	emordem(minhaarvore);
+	printf("\n");
+	 
+	emordemrev(minhaarvore);
+	printf("\n");
+
+	liberar(minhaarvore);
+	minhaarvore = NULL;
 
 	return 0;
+}
+
+noarvore* criarno(int chave) {
+	noarvore* novo = malloc(sizeof * novo);
+	if (novo == NULL) return NULL;
+	novo->chave = chave;
+	novo->esq = novo->dir = NULL;
+	return novo;
+}
+// insere um nó
+// 1 -- ok, 0 -- chave repetida, -1 -- falha no malloc
+int inserir(noarvore** a, int chave) {
+	if (a == NULL || chave < 0) return -1;
+	
+	noarvore* pai = NULL;
+	noarvore* atual = *a;
+	
+	while (atual != NULL) {
+		pai = atual;
+		if (chave == atual->chave) return 0;
+		 else if (chave < atual->chave) atual = atual->esq;
+		else atual = atual->dir;
+	}
+	
+	noarvore* novo = criarno(chave);
+	if (novo == NULL) return -1;
+
+	
+	if (pai == NULL) *a = novo; // primeiro nó
+	else if (chave < pai->chave) pai->esq = novo;
+	else pai->dir = novo;
+	return 1;
+}
+
+noarvore* buscar(noarvore* a, int chave, int *insp) {
+	if (a == NULL || insp == NULL) return NULL;
+	*insp = 0;
+	noarvore* atual = a;
+
+	while (atual != NULL) {
+		(*insp)++;
+		if (chave == atual->chave) return atual;
+		else if (chave < atual->chave) atual = atual->esq;
+		else atual = atual->dir;
+	}
+	return NULL;
+}
+
+void emordem(noarvore* raiz) {
+	if (raiz == NULL) return ;
+
+	emordem(raiz->esq);
+	printf("%d --\t", raiz->chave);
+	emordem(raiz->dir);
+}
+
+void emordemrev(noarvore* raiz) {
+	if (raiz == NULL) return;
+
+	emordemrev(raiz->dir);
+	printf("%d --\t", raiz->chave);
+	emordemrev(raiz->esq);
+}
+
+void liberar(noarvore* raiz) {
+	if (raiz == NULL) return;
+	liberar(raiz->esq);
+	liberar(raiz->dir);
+	free(raiz);
 }
 
 #endif
