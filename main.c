@@ -36,7 +36,8 @@ int main() {
 	buscar(&minhatabelahash, 10, &insp);
 	remover(&minhatabelahash,10);
 
-	destruir(&minhatabelahash);
+	destruir(&minhatabelahash); 
+
 	 
 	return 0;
 }
